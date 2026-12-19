@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andaaz Se — Transcribe Test (Phase 3)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #FFF6E5;
+      color: #3B2418;
+      line-height: 1.5;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ead8be;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    label { display: block; font-weight: 600; margin-top: 0.75rem; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.25rem;
+      border: 1px solid #cbb699;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 0.75rem;
+      margin-right: 0.5rem;
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #C4501B;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #E8912D; color: #3B2418; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre {
+      background: #fdf9f2;
+      border: 1px solid #ead8be;
+      border-radius: 8px;
+      padding: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <h1>Andaaz Se — Phase 3 Transcribe Test</h1>
+
+  <div class="card">
+    <label for="apiUrl">Lambda Function URL (no trailing slash)</label>
+    <input id="apiUrl" type="text" placeholder="https://xxxx.lambda-url.ap-south-1.on.aws" />
+
+    <label for="language">Language</label>
+    <select id="language">
+      <option value="hi-IN">Hindi (hi-IN)</option>
+      <option value="en-IN">English - India (en-IN)</option>
+    </select>
+
+    <label>Option 1: Record audio</label>
+    <div>
+      <button id="recordBtn" type="button">Start Recording</button>
+      <button id="stopBtn" type="button" class="secondary" disabled>Stop Recording</button>
+      <span id="recStatus"></span>
+    </div>
+
+    <label for="fileInput">Option 2: Upload audio file</label>
+    <input id="fileInput" type="file" accept="audio/*" />
+
+    <div>
+      <button id="runBtn" type="button" disabled>Upload &amp; Transcribe</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Status:</strong> <span id="statusText">Idle</span>
+    <h3>Transcript</h3>
+    <pre id="transcriptBox">(waiting for audio...)</pre>
+    <h3>Structured Recipe</h3>
+    <pre id="recipeBox">(waiting for extraction...)</pre>
+    <div id="resolveBox" style="display:none; margin-top: 1rem;">
+      <h4>Quick Test: /resolve</h4>
+      <p id="resolveQuestion"></p>
+      <input id="resolveVal" type="number" step="any" placeholder="Value (e.g. 2)" style="width:120px; padding:0.4rem;" />
+      <input id="resolveUnit" type="text" placeholder="Unit (e.g. tbsp)" style="width:120px; padding:0.4rem;" />
+      <button id="resolveBtn" type="button">Resolve First Phrase</button>
+    </div>
+  </div>
+
+  <script>
+    // Set your Lambda Function URL here (no trailing slash)
+    const FUNCTION_URL = "https://YOUR_FUNCTION_URL";
+
+    const apiUrlInput = document.getElementById("apiUrl");
+    const languageSelect = document.getElementById("language");
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const recStatus = document.getElementById("recStatus");
+    const fileInput = document.getElementById("fileInput");
+    const runBtn = document.getElementById("runBtn");
+    const statusText = document.getElementById("statusText");
+    const transcriptBox = document.getElementById("transcriptBox");
+    const recipeBox = document.getElementById("recipeBox");
+    const resolveBox = document.getElementById("resolveBox");
+    const resolveQuestion = document.getElementById("resolveQuestion");
+    const resolveVal = document.getElementById("resolveVal");
+    const resolveUnit = document.getElementById("resolveUnit");
+    const resolveBtn = document.getElementById("resolveBtn");
+
+    let latestRecipe = null;
+
+    if (FUNCTION_URL && !FUNCTION_URL.includes("YOUR_FUNCTION_URL")) {
+      apiUrlInput.value = FUNCTION_URL.replace(/\/+$/, "");
+    }
+
+    let selectedBlob = null;
+    let selectedContentType = "audio/webm";
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let pollTimer = null;
+
+    function getBaseUrl() {
+      const url = (apiUrlInput.value || FUNCTION_URL).trim().replace(/\/+$/, "");
+      if (!url || url.includes("YOUR_FUNCTION_URL")) {
+        throw new Error("Please set your Lambda Function URL first.");
+      }
+      return url;
+    }
+
+    recordBtn.addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          selectedContentType = mime.split(";")[0].trim() || "audio/webm";
+          selectedBlob = new Blob(recordedChunks, { type: selectedContentType });
+          recStatus.textContent = `Recorded ${(selectedBlob.size / 1024).toFixed(1)} KB (${selectedContentType})`;
+          runBtn.disabled = false;
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        stopBtn.disabled = false;
+        recStatus.textContent = "Recording...";
+      } catch (err) {
+        statusText.textContent = `Mic error: ${err.message}`;
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        recordBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      selectedBlob = file;
+      selectedContentType = (file.type || "audio/webm").split(";")[0].trim();
+      recStatus.textContent = `Selected ${file.name} (${(file.size / 1024).toFixed(1)} KB, ${selectedContentType})`;
+      runBtn.disabled = false;
+    });
+
+    function renderRecipe(data) {
+      latestRecipe = data;
+      const t = data.transcript || {};
+      const wordsCount = Array.isArray(t.words) ? t.words.length : 0;
+      transcriptBox.textContent =
+        `${t.text || "(empty transcript)"}\n\n--- Word timings stored: ${wordsCount} ---`;
+
+      recipeBox.textContent = JSON.stringify(
+        {
+          recipeId: data.recipeId,
+          title: data.title,
+          status: data.status,
+          ingredients: data.ingredients,
+          steps: data.steps,
+          vaguePhrases: data.vaguePhrases,
+          calibration: data.calibration,
+        },
+        null,
+        2
+      );
+
+      const unresolved = (data.vaguePhrases || []).find((vp) => !vp.resolved);
+      if (unresolved) {
+        resolveBox.style.display = "block";
+        resolveQuestion.textContent = `${unresolved.id}: ${unresolved.question}`;
+        resolveBtn.dataset.phraseId = unresolved.id;
+      } else {
+        resolveBox.style.display = "none";
+      }
+    }
+
+    async function pollRecipe(baseUrl, recipeId) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`${baseUrl}/recipe/${encodeURIComponent(recipeId)}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+          statusText.textContent = `${data.status} (${recipeId})`;
+
+          if (data.status === "READY") {
+            clearInterval(pollTimer);
+            renderRecipe(data);
+            runBtn.disabled = false;
+          } else if (data.status === "EXTRACTING") {
+            const t = data.transcript || {};
+            const wordsCount = Array.isArray(t.words) ? t.words.length : 0;
+            transcriptBox.textContent =
+              `${t.text || "(empty transcript)"}\n\n--- Word timings stored: ${wordsCount} ---`;
+            statusText.textContent = `EXTRACTING (${recipeId}) — running Gemini...`;
+          } else if (data.status === "FAILED") {
+            clearInterval(pollTimer);
+            transcriptBox.textContent = `FAILED: ${data.error || "Unknown error"}`;
+            runBtn.disabled = false;
+          }
+        } catch (err) {
+          clearInterval(pollTimer);
+          statusText.textContent = `Poll error: ${err.message}`;
+          runBtn.disabled = false;
+        }
+      }, 3000);
+    }
+
+    resolveBtn.addEventListener("click", async () => {
+      if (!latestRecipe) return;
+      const phraseId = resolveBtn.dataset.phraseId;
+      const value = parseFloat(resolveVal.value);
+      const unit = resolveUnit.value.trim();
+      if (!phraseId || Number.isNaN(value) || !unit) {
+        statusText.textContent = "Enter a numeric value and unit to test /resolve.";
+        return;
+      }
+      try {
+        const baseUrl = getBaseUrl();
+        const res = await fetch(`${baseUrl}/resolve`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipeId: latestRecipe.recipeId,
+            phraseId,
+            value,
+            unit,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        renderRecipe(data);
+        statusText.textContent = `Resolved ${phraseId} -> calibrated!`;
+      } catch (err) {
+        statusText.textContent = `Resolve error: ${err.message}`;
+      }
+    });
+
+    runBtn.addEventListener("click", async () => {
+      if (!selectedBlob) return;
+      runBtn.disabled = true;
+      transcriptBox.textContent = "(processing...)";
+
+      try {
+        const baseUrl = getBaseUrl();
+        const language = languageSelect.value;
+
+        statusText.textContent = "Requesting upload URL...";
+        const upRes = await fetch(`${baseUrl}/upload-url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contentType: selectedContentType, language }),
+        });
+        const upData = await upRes.json();
+        if (!upRes.ok) throw new Error(upData.error || `HTTP ${upRes.status}`);
+
+        statusText.textContent = `Uploading audio (${upData.recipeId})...`;
+        const putRes = await fetch(upData.uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": selectedContentType },
+          body: selectedBlob,
+        });
+        if (!putRes.ok) throw new Error(`S3 upload failed: HTTP ${putRes.status}`);
+
+        statusText.textContent = "Starting Transcribe...";
+        const procRes = await fetch(`${baseUrl}/process`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ recipeId: upData.recipeId }),
+        });
+        const procData = await procRes.json();
+        if (!procRes.ok) throw new Error(procData.error || `HTTP ${procRes.status}`);
+
+        statusText.textContent = `${procData.status} (${upData.recipeId}) — polling every 3s...`;
+        pollRecipe(baseUrl, upData.recipeId);
+      } catch (err) {
+        statusText.textContent = `Error: ${err.message}`;
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

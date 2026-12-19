@@ -1,0 +1,215 @@
+{
+  "recipeId": "sample-halwa",
+  "title": "Dadi's Winter Gajar Ka Halwa",
+  "dadiName": "Dadi",
+  "status": "READY",
+  "error": null,
+  "language": "hi-IN",
+  "audioKey": null,
+  "transcribeJobName": null,
+  "transcript": {
+    "text": "Sabse pehle ek kilo laal gajar kaddukas kar lo. Kadhai mein thoda sa ghee daalo aur gajar ko dheemi aanch par bhuno jab tak gajar chamakne na lage aur paani sookh na jaye. Ab ek katori doodh daalo aur pakne do. Jab khushboo aane lage aur doodh kam ho jaye, tab thodi si cheeni aur ek mutthi kaju badam daal do. Aakhir mein chutki bhar elaichi powder daal ke mila lo.",
+    "words": []
+  },
+  "ingredients": [
+    {
+      "id": "ing1",
+      "name": "Red winter carrots (grated)",
+      "category": "produce",
+      "said": "ek kilo",
+      "quantity": {
+        "value": 1,
+        "unit": "kg",
+        "basis": "said",
+        "confidence": "high"
+      },
+      "phraseId": null
+    },
+    {
+      "id": "ing2",
+      "name": "Desi ghee",
+      "category": "fat",
+      "said": "thoda sa",
+      "quantity": {
+        "value": 1,
+        "unit": "tbsp",
+        "basis": "estimated",
+        "confidence": "low"
+      },
+      "phraseId": "vp1"
+    },
+    {
+      "id": "ing3",
+      "name": "Full-cream milk",
+      "category": "liquid",
+      "said": "ek katori",
+      "quantity": {
+        "value": 150,
+        "unit": "ml",
+        "basis": "calibrated",
+        "confidence": "medium"
+      },
+      "phraseId": null
+    },
+    {
+      "id": "ing4",
+      "name": "Sugar",
+      "category": "sweetener",
+      "said": "thodi si",
+      "quantity": {
+        "value": 1,
+        "unit": "tbsp",
+        "basis": "estimated",
+        "confidence": "low"
+      },
+      "phraseId": "vp2"
+    },
+    {
+      "id": "ing5",
+      "name": "Chopped cashews and almonds",
+      "category": "grain",
+      "said": "ek mutthi",
+      "quantity": {
+        "value": 45,
+        "unit": "g",
+        "basis": "estimated",
+        "confidence": "low"
+      },
+      "phraseId": "vp3"
+    },
+    {
+      "id": "ing6",
+      "name": "Cardamom (elaichi) powder",
+      "category": "spice",
+      "said": "chutki bhar",
+      "quantity": {
+        "value": 0.06,
+        "unit": "tsp",
+        "basis": "estimated",
+        "confidence": "low"
+      },
+      "phraseId": "vp4"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "text": "Grate the red winter carrots finely and set aside.",
+      "originalQuote": "Sabse pehle ek kilo laal gajar kaddukas kar lo.",
+      "clip": null,
+      "durationMin": 10,
+      "heat": null,
+      "cues": [
+        {
+          "type": "touch",
+          "text": "Grated strands should feel moist and crisp, not mushy."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "text": "Heat ghee in a heavy kadhai and roast the grated carrots on low heat until their raw moisture dries up.",
+      "originalQuote": "Kadhai mein thoda sa ghee daalo aur gajar ko dheemi aanch par bhuno jab tak gajar chamakne na lage aur paani sookh na jaye.",
+      "clip": null,
+      "durationMin": null,
+      "heat": "low",
+      "cues": [
+        {
+          "type": "look",
+          "text": "Carrots shrink slightly and turn glossy with ghee."
+        },
+        {
+          "type": "sound",
+          "text": "The watery sizzle quiets down into a gentle frying sound."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "text": "Pour in the milk and simmer until the milk reduces and thickens around the carrots.",
+      "originalQuote": "Ab ek katori doodh daalo aur pakne do. Jab khushboo aane lage aur doodh kam ho jaye",
+      "clip": null,
+      "durationMin": null,
+      "heat": "medium",
+      "cues": [
+        {
+          "type": "smell",
+          "text": "Sweet, warm roasted-carrot aroma fills the kitchen."
+        },
+        {
+          "type": "look",
+          "text": "Milk reduces to a thick coating with tiny bubbles at the edges."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "text": "Stir in sugar and chopped cashews and almonds, cooking until the sugar dissolves and the halwa turns rich and glossy.",
+      "originalQuote": "tab thodi si cheeni aur ek mutthi kaju badam daal do.",
+      "clip": null,
+      "durationMin": null,
+      "heat": "low",
+      "cues": [
+        {
+          "type": "look",
+          "text": "Halwa deepens in color and ghee begins to glisten along the sides of the kadhai."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "text": "Finish with cardamom powder, mix well, and serve warm.",
+      "originalQuote": "Aakhir mein chutki bhar elaichi powder daal ke mila lo.",
+      "clip": null,
+      "durationMin": 1,
+      "heat": "low",
+      "cues": [
+        {
+          "type": "smell",
+          "text": "Fresh cardamom fragrance rises right as you turn off the flame."
+        }
+      ]
+    }
+  ],
+  "vaguePhrases": [
+    {
+      "id": "vp1",
+      "phrase": "thoda sa",
+      "kind": "quantity",
+      "ingredientId": "ing2",
+      "question": "How many tablespoons of ghee is dadi's 'thoda sa' for 1 kg of carrots?",
+      "resolved": false
+    },
+    {
+      "id": "vp2",
+      "phrase": "thodi si",
+      "kind": "quantity",
+      "ingredientId": "ing4",
+      "question": "How much sugar (in grams or tbsp) is dadi's 'thodi si' cheeni?",
+      "resolved": false
+    },
+    {
+      "id": "vp3",
+      "phrase": "ek mutthi",
+      "kind": "quantity",
+      "ingredientId": "ing5",
+      "question": "How many grams is dadi's 'ek mutthi' of cashews and almonds?",
+      "resolved": false
+    },
+    {
+      "id": "vp4",
+      "phrase": "chutki bhar",
+      "kind": "quantity",
+      "ingredientId": "ing6",
+      "question": "How much cardamom powder (in tsp) is dadi's 'chutki bhar'?",
+      "resolved": false
+    }
+  ],
+  "calibration": {
+    "katori": {
+      "value": 150,
+      "unit": "ml"
+    }
+  },
+  "createdAt": "2026-12-19T10:00:00Z"
+}
