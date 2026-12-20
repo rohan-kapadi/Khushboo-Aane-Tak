@@ -458,8 +458,10 @@ export default function CookAlong({ lang = "en" }) {
 
   if (loading) {
     return (
-      <div className="card">
-        <p>{isHi ? "लोड हो रहा है..." : "Loading cook-along..."}</p>
+      <div className="card" aria-busy="true" aria-label="Loading cook-along">
+        <div className="skeleton-line skeleton-short" />
+        <div className="skeleton-line skeleton-title" />
+        <div className="skeleton-line skeleton-block" />
       </div>
     );
   }

@@ -130,8 +130,18 @@ export default function Recipe({ lang = "en" }) {
 
   if (loading) {
     return (
-      <div className="card">
-        <p>Loading recipe...</p>
+      <div aria-busy="true" aria-label="Loading recipe">
+        <div className="card">
+          <div className="skeleton-line skeleton-title" />
+          <div className="skeleton-line skeleton-short" />
+          <div className="skeleton-line skeleton-block" />
+        </div>
+        <div className="card">
+          <div className="skeleton-line skeleton-short" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line" style={{ width: "80%" }} />
+        </div>
       </div>
     );
   }
@@ -243,6 +253,17 @@ export default function Recipe({ lang = "en" }) {
               <ConfidenceChip basis="estimated" />
               <span>Starter guess for a vague phrase until you ask dadi.</span>
             </div>
+          </div>
+        ) : null}
+
+        {(recipe.ingredients || []).length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-state-icon" aria-hidden="true">🥣</div>
+            <p style={{ margin: 0 }}>
+              {isHi
+                ? "इस रेसिपी में अभी कोई सामग्री नहीं है।"
+                : "No ingredients were extracted for this recipe yet."}
+            </p>
           </div>
         ) : null}
 

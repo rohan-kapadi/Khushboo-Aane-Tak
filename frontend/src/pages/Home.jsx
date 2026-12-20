@@ -252,11 +252,14 @@ export default function Home({ lang = "en" }) {
         <h2>{isHi ? "आपकी सहेजी गई रेसिपी" : "Your Saved Recipes"}</h2>
 
         {savedRecipes.length === 0 ? (
-          <p className="subtitle">
-            {isHi
-              ? "इस ब्राउज़र में अभी कोई रिकॉर्डिंग सहेजी नहीं गई है। ऊपर नई रिकॉर्डिंग बनाएं या नीचे रेसिपी ID से खोलें।"
-              : "No saved recipes in this browser yet. Record one above, or open an existing recipe by ID below."}
-          </p>
+          <div className="empty-state">
+            <div className="empty-state-icon" aria-hidden="true">📖</div>
+            <p style={{ margin: 0 }}>
+              {isHi
+                ? "इस ब्राउज़र में अभी कोई रिकॉर्डिंग सहेजी नहीं गई है। ऊपर नई रिकॉर्डिंग बनाएं या नीचे रेसिपी ID से खोलें।"
+                : "No saved recipes in this browser yet. Record one above, or open an existing recipe by ID below."}
+            </p>
+          </div>
         ) : (
           savedRecipes.map((rec) => (
             <div key={rec.recipeId} className="ingredient-item">

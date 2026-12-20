@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="Poppins, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4501B" />
+    </marker>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B2418" />
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3B2418" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1120" height="620" rx="20" fill="#FFF6E5" />
+  <rect x="24" y="24" width="1072" height="572" rx="16" fill="#FFFDF8" stroke="#EAD6BA" stroke-width="2" />
+
+  <!-- Title -->
+  <text x="560" y="72" text-anchor="middle" font-size="30" font-weight="700" fill="#C4501B">Khusboo Aane Tak — System Architecture</text>
+  <text x="560" y="102" text-anchor="middle" font-size="15" font-weight="500" fill="#765847">Serverless AWS Free Plan + Free-Tier AI &amp; Browser Speech (End-to-End $0 Stack)</text>
+
+  <!-- AWS Cloud Boundary -->
+  <rect x="360" y="140" width="430" height="410" rx="16" fill="#FFF7ED" stroke="#E8912D" stroke-width="2.5" stroke-dasharray="8 6" />
+  <rect x="380" y="126" width="210" height="28" rx="8" fill="#E8912D" />
+  <text x="485" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AWS CLOUD (ap-south-1)</text>
+
+  <!-- Client Box -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="220" width="230" height="220" rx="16" fill="#FFFFFF" stroke="#C4501B" stroke-width="2.5" />
+    <rect x="64" y="220" width="230" height="42" rx="14" fill="#C4501B" />
+    <rect x="64" y="246" width="230" height="16" fill="#C4501B" />
+    <text x="179" y="247" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">AWS Amplify Hosting</text>
+    <text x="179" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#3B2418">React + Vite Frontend</text>
+    <text x="179" y="316" text-anchor="middle" font-size="12" fill="#765847">• Record / Upload Audio</text>
+    <text x="179" y="336" text-anchor="middle" font-size="12" fill="#765847">• Ask Dadi Calibration UI</text>
+    <text x="179" y="356" text-anchor="middle" font-size="12" fill="#765847">• 2D Step Visualizer (SVG)</text>
+    <text x="179" y="376" text-anchor="middle" font-size="12" fill="#765847">• English / हिंदी Toggle</text>
+    <text x="179" y="396" text-anchor="middle" font-size="12" fill="#765847">• Web Speech API (TTS + STT)</text>
+    <text x="179" y="420" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">Hands-Free Voice · $0</text>
+  </g>
+
+  <!-- Lambda Box -->
+  <g filter="url(#shadow)">
+    <rect x="392" y="185" width="366" height="118" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2" />
+    <text x="575" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#92400E">AWS Lambda (+ Function URL)</text>
+    <text x="575" y="238" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3B2418">Python 3.12 · Single-File API (stdlib + boto3)</text>
+    <text x="575" y="261" text-anchor="middle" font-size="11.5" fill="#765847">POST /upload-url · POST /process · GET /recipe/{id}</text>
+    <text x="575" y="280" text-anchor="middle" font-size="11.5" fill="#765847">POST /resolve · GET /audio-url/{id} · Deterministic Resolver</text>
+  </g>
+
+  <!-- S3 Box -->
+  <g filter="url(#shadow)">
+    <rect x="392" y="362" width="172" height="112" rx="14" fill="#FFFFFF" stroke="#16A34A" stroke-width="2" />
+    <text x="478" y="394" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">Amazon S3</text>
+    <text x="478" y="418" text-anchor="middle" font-size="12" fill="#3B2418">Private Audio Bucket</text>
+    <text x="478" y="439" text-anchor="middle" font-size="11" fill="#765847">Presigned PUT (upload)</text>
+    <text x="478" y="456" text-anchor="middle" font-size="11" fill="#765847">Presigned GET (Hear dadi)</text>
+  </g>
+
+  <!-- DynamoDB Box -->
+  <g filter="url(#shadow)">
+    <rect x="586" y="362" width="172" height="112" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
+    <text x="672" y="394" text-anchor="middle" font-size="15" font-weight="700" fill="#1E40AF">Amazon DynamoDB</text>
+    <text x="672" y="418" text-anchor="middle" font-size="12" fill="#3B2418">andaaz-recipes Table</text>
+    <text x="672" y="439" text-anchor="middle" font-size="11" fill="#765847">Ingredients, Steps &amp; Cues</text>
+    <text x="672" y="456" text-anchor="middle" font-size="11" fill="#765847">Word Timings &amp; Calibration</text>
+  </g>
+
+  <!-- IAM / CloudWatch bar -->
+  <rect x="392" y="495" width="366" height="36" rx="10" fill="#FDE6C4" />
+  <text x="575" y="518" text-anchor="middle" font-size="12" font-weight="600" fill="#7C2D12">AWS IAM (Least-Privilege Role)  ·  CloudWatch Logs</text>
+
+  <!-- Free AI APIs Column -->
+  <g filter="url(#shadow)">
+    <rect x="850" y="185" width="210" height="118" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" />
+    <rect x="850" y="185" width="210" height="30" rx="12" fill="#7C3AED" />
+    <rect x="850" y="203" width="210" height="12" fill="#7C3AED" />
+    <text x="955" y="205" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Groq Whisper (Free)</text>
+    <text x="955" y="242" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3B2418">whisper-large-v3-turbo</text>
+    <text x="955" y="264" text-anchor="middle" font-size="11.5" fill="#765847">Hindi / Hinglish / English</text>
+    <text x="955" y="283" text-anchor="middle" font-size="11.5" fill="#765847">Word-level timestamps</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="850" y="346" width="210" height="128" rx="14" fill="#FFFFFF" stroke="#0891B2" stroke-width="2" />
+    <rect x="850" y="346" width="210" height="30" rx="12" fill="#0891B2" />
+    <rect x="850" y="364" width="210" height="12" fill="#0891B2" />
+    <text x="955" y="366" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Gemini + Groq LLM (Free)</text>
+    <text x="955" y="402" text-anchor="middle" font-size="12" font-weight="600" fill="#3B2418">gemini-2.5-flash</text>
+    <text x="955" y="422" text-anchor="middle" font-size="11" fill="#765847">Auto-fallback: llama-3.3-70b</text>
+    <text x="955" y="442" text-anchor="middle" font-size="11" fill="#765847">Bilingual steps + sensory cues</text>
+    <text x="955" y="460" text-anchor="middle" font-size="11" font-weight="600" fill="#991B1B">Never invents quantities</text>
+  </g>
+
+  <!-- Arrows -->
+  <!-- Client -> Lambda -->
+  <line x1="294" y1="265" x2="386" y2="245" stroke="#C4501B" stroke-width="2.5" marker-end="url(#arrow)" />
+  <text x="336" y="238" text-anchor="middle" font-size="11" font-weight="600" fill="#C4501B">HTTPS JSON</text>
+
+  <!-- Client -> S3 direct presigned PUT -->
+  <path d="M 294 375 L 332 375 L 332 418 L 386 418" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrowDark)" />
+  <text x="334" y="438" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">Direct Audio PUT</text>
+
+  <!-- Lambda -> S3 -->
+  <line x1="478" y1="303" x2="478" y2="356" stroke="#3B2418" stroke-width="2.2" marker-end="url(#arrowDark)" />
+  <text x="440" y="335" text-anchor="middle" font-size="10.5" fill="#3B2418">GET / presign</text>
+
+  <!-- Lambda -> DynamoDB -->
+  <line x1="672" y1="303" x2="672" y2="356" stroke="#3B2418" stroke-width="2.2" marker-end="url(#arrowDark)" />
+  <text x="716" y="335" text-anchor="middle" font-size="10.5" fill="#3B2418">read / write</text>
+
+  <!-- Lambda -> Groq Whisper -->
+  <line x1="758" y1="244" x2="844" y2="244" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arrowDark)" />
+  <text x="802" y="235" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6D28D9">Audio</text>
+
+  <!-- Lambda -> Gemini/Groq LLM -->
+  <path d="M 758 272 L 806 272 L 806 410 L 844 410" fill="none" stroke="#0891B2" stroke-width="2.4" marker-end="url(#arrowDark)" />
+  <text x="805" y="428" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0E7490">Transcript</text>
+
+  <!-- Footer rule -->
+  <text x="560" y="576" text-anchor="middle" font-size="12.5" font-weight="600" fill="#765847">Design Rule: The AI model chooses language &amp; cues; deterministic code chooses numbers &amp; clip timings.</text>
+</svg>
