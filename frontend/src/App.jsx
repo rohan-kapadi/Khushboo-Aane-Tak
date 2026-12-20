@@ -29,7 +29,7 @@ export default function App() {
       <div className="app-shell">
         <header className="app-header">
           <Link to="/" className="brand-link">
-            Andaaz Se
+            Khusboo Aane Tak
           </Link>
           <div className="pill-group no-print" role="group" aria-label="App language">
             <button
