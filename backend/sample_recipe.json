@@ -95,6 +95,7 @@
     {
       "n": 1,
       "text": "Grate the red winter carrots finely and set aside.",
+      "textHi": "लाल गाजर को बारीक कद्दूकस करके अलग रख लें।",
       "originalQuote": "Sabse pehle ek kilo laal gajar kaddukas kar lo.",
       "clip": null,
       "durationMin": 10,
@@ -102,13 +103,15 @@
       "cues": [
         {
           "type": "touch",
-          "text": "Grated strands should feel moist and crisp, not mushy."
+          "text": "Grated strands should feel moist and crisp, not mushy.",
+          "textHi": "कद्दूकस की हुई गाजर के लच्छे नम और कुरकुरे लगने चाहिए, पिचपिचे नहीं।"
         }
       ]
     },
     {
       "n": 2,
       "text": "Heat ghee in a heavy kadhai and roast the grated carrots on low heat until their raw moisture dries up.",
+      "textHi": "भारी कढ़ाई में घी गरम करें और कद्दूकस की हुई गाजर को धीमी आंच पर नमी सूखने तक भूनें।",
       "originalQuote": "Kadhai mein thoda sa ghee daalo aur gajar ko dheemi aanch par bhuno jab tak gajar chamakne na lage aur paani sookh na jaye.",
       "clip": null,
       "durationMin": null,
@@ -116,17 +119,20 @@
       "cues": [
         {
           "type": "look",
-          "text": "Carrots shrink slightly and turn glossy with ghee."
+          "text": "Carrots shrink slightly and turn glossy with ghee.",
+          "textHi": "गाजर थोड़ी सिकुड़ जाए और घी से चमकदार दिखने लगे।"
         },
         {
           "type": "sound",
-          "text": "The watery sizzle quiets down into a gentle frying sound."
+          "text": "The watery sizzle quiets down into a gentle frying sound.",
+          "textHi": "पानी की छनछनाहट कम होकर हल्की भूनने की आवाज़ आने लगे।"
         }
       ]
     },
     {
       "n": 3,
       "text": "Pour in the milk and simmer until the milk reduces and thickens around the carrots.",
+      "textHi": "दूध डालें और धीमी आंच पर दूध गाढ़ा होकर गाजर में लिपटने तक पकाएं।",
       "originalQuote": "Ab ek katori doodh daalo aur pakne do. Jab khushboo aane lage aur doodh kam ho jaye",
       "clip": null,
       "durationMin": null,
@@ -134,17 +140,20 @@
       "cues": [
         {
           "type": "smell",
-          "text": "Sweet, warm roasted-carrot aroma fills the kitchen."
+          "text": "Sweet, warm roasted-carrot aroma fills the kitchen.",
+          "textHi": "रसोई में भुनी हुई गाजर की मीठी और सोंधी खुशबू आने लगे।"
         },
         {
           "type": "look",
-          "text": "Milk reduces to a thick coating with tiny bubbles at the edges."
+          "text": "Milk reduces to a thick coating with tiny bubbles at the edges.",
+          "textHi": "दूध गाढ़ा होकर गाजर पर लिपट जाए और किनारों पर छोटे बुलबुले दिखें।"
         }
       ]
     },
     {
       "n": 4,
       "text": "Stir in sugar and chopped cashews and almonds, cooking until the sugar dissolves and the halwa turns rich and glossy.",
+      "textHi": "चीनी और कटे हुए काजू-बादाम मिलाएं और चीनी घुलकर हलवा चमकदार होने तक पकाएं।",
       "originalQuote": "tab thodi si cheeni aur ek mutthi kaju badam daal do.",
       "clip": null,
       "durationMin": null,
@@ -152,13 +161,15 @@
       "cues": [
         {
           "type": "look",
-          "text": "Halwa deepens in color and ghee begins to glisten along the sides of the kadhai."
+          "text": "Halwa deepens in color and ghee begins to glisten along the sides of the kadhai.",
+          "textHi": "हलवे का रंग गहरा हो जाए और कढ़ाई के किनारों पर घी चमकने लगे।"
         }
       ]
     },
     {
       "n": 5,
       "text": "Finish with cardamom powder, mix well, and serve warm.",
+      "textHi": "आखिर में इलायची पाउडर डालकर अच्छी तरह मिलाएं और गरमा-गरम परोसें।",
       "originalQuote": "Aakhir mein chutki bhar elaichi powder daal ke mila lo.",
       "clip": null,
       "durationMin": 1,
@@ -166,7 +177,8 @@
       "cues": [
         {
           "type": "smell",
-          "text": "Fresh cardamom fragrance rises right as you turn off the flame."
+          "text": "Fresh cardamom fragrance rises right as you turn off the flame.",
+          "textHi": "गैस बंद करते ही ताज़ी इलायची की खुशबू उठने लगे।"
         }
       ]
     }

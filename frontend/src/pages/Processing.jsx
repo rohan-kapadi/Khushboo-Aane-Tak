@@ -14,8 +14,9 @@ function getStepIndex(status) {
   return idx >= 0 ? idx : 0;
 }
 
-export default function Processing() {
+export default function Processing({ lang = "en" }) {
   const { id } = useParams();
+  const isHi = lang === "hi";
   const navigate = useNavigate();
   const [status, setStatus] = useState("UPLOADED");
   const [error, setError] = useState("");
@@ -58,8 +59,10 @@ export default function Processing() {
 
   return (
     <div className="card">
-      <h1>Preparing dadi&rsquo;s recipe...</h1>
-      <p className="subtitle">This usually takes 10–25 seconds.</p>
+      <h1>{isHi ? "दादी की रेसिपी तैयार हो रही है..." : <>Preparing dadi&rsquo;s recipe...</>}</h1>
+      <p className="subtitle">
+        {isHi ? "इसमें आमतौर पर 10–25 सेकंड लगते हैं।" : "This usually takes 10–25 seconds."}
+      </p>
 
       <ul className="progress-list">
         {STEPS.map((step, idx) => {

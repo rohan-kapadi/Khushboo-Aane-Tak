@@ -4,16 +4,19 @@ import { getAudioUrl, getRecipe } from "../api";
 import AskDadiPanel from "../components/AskDadiPanel";
 import ConfidenceChip from "../components/ConfidenceChip";
 import CueChip from "../components/CueChip";
+import { saveRecipeEntry } from "../savedRecipes";
 
-function formatQuantity(q) {
+function formatQuantity(q, scale = 1) {
   if (!q) return "";
   if (q.value !== null && q.value !== undefined) {
-    return `${q.value} ${q.unit || ""}`.trim();
+    const raw = Number(q.value) * scale;
+    const rounded = Number.isFinite(raw) ? Math.round(raw * 100) / 100 : q.value;
+    return `${rounded} ${q.unit || ""}`.trim();
   }
   return q.unit || "to taste";
 }
 
-export default function Recipe() {
+export default function Recipe({ lang = "en" }) {
   const { id } = useParams();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,6 +24,10 @@ export default function Recipe() {
   const [audioUrl, setAudioUrl] = useState("");
   const [playingStep, setPlayingStep] = useState(null);
   const [showHowWeDecide, setShowHowWeDecide] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [scale, setScale] = useState(1);
+
+  const isHi = lang === "hi";
 
   const audioRef = useRef(null);
   const stopAtRef = useRef(null);
@@ -33,6 +40,14 @@ export default function Recipe() {
       .then((data) => {
         if (!active) return;
         setRecipe(data);
+        if (data?.recipeId && data.status === "READY") {
+          saveRecipeEntry({
+            recipeId: data.recipeId,
+            title: data.title,
+            dadiName: data.dadiName,
+            createdAt: data.createdAt,
+          });
+        }
       })
       .catch((err) => {
         if (!active) return;
@@ -102,6 +117,17 @@ export default function Recipe() {
     }
   }
 
+  async function handleShareRecipe() {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#/r/${id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2500);
+    } catch {
+      setError("Could not copy link automatically—copy the URL from your browser bar.");
+    }
+  }
+
   if (loading) {
     return (
       <div className="card">
@@ -133,28 +159,58 @@ export default function Recipe() {
         <p className="subtitle">
           By {recipe.dadiName || "Dadi"}
         </p>
-        <div className="row-gap">
+        <div className="row-gap no-print">
           <Link to={`/cook/${id}`} className="btn btn-primary" style={{ width: "auto" }}>
-            Start cooking
+            {isHi ? "खाना बनाना शुरू करें" : "Start cooking"}
           </Link>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleShareRecipe}
+          >
+            {shareCopied
+              ? isHi ? "लिंक कॉपी हो गया!" : "Link copied!"
+              : isHi ? "रेसिपी शेयर करें" : "Share this recipe"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => window.print()}
+          >
+            {isHi ? "प्रिंट करें" : "Print recipe card"}
+          </button>
           <Link to="/" className="btn btn-outline">
-            New recording
+            {isHi ? "नई रिकॉर्डिंग" : "New recording"}
           </Link>
         </div>
       </div>
 
       <div className="card">
         <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: "0.6rem" }}>
-          <h2 style={{ marginBottom: 0 }}>Ingredients</h2>
-          <button
-            type="button"
-            className="btn btn-outline btn-small"
-            aria-expanded={showHowWeDecide}
-            aria-controls="how-we-decide-popover"
-            onClick={() => setShowHowWeDecide((prev) => !prev)}
-          >
-            How we decide
-          </button>
+          <h2 style={{ marginBottom: 0 }}>{isHi ? "सामग्री" : "Ingredients"}</h2>
+          <div className="row-gap no-print">
+            <div className="pill-group" role="group" aria-label="Scale servings">
+              {[0.5, 1, 2].map((factor) => (
+                <button
+                  key={factor}
+                  type="button"
+                  className={`pill-btn ${scale === factor ? "active" : ""}`}
+                  onClick={() => setScale(factor)}
+                >
+                  {factor}×
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-small"
+              aria-expanded={showHowWeDecide}
+              aria-controls="how-we-decide-popover"
+              onClick={() => setShowHowWeDecide((prev) => !prev)}
+            >
+              How we decide
+            </button>
+          </div>
         </div>
 
         {showHowWeDecide ? (
@@ -208,7 +264,7 @@ export default function Recipe() {
                 ) : null}
               </div>
               <div className="row-gap" style={{ justifyContent: "flex-end" }}>
-                <strong>{formatQuantity(ing.quantity)}</strong>
+                <strong>{formatQuantity(ing.quantity, scale)}</strong>
                 <ConfidenceChip basis={ing.quantity?.basis} />
                 {isUnresolved ? (
                   <button
@@ -235,50 +291,61 @@ export default function Recipe() {
       />
 
       <div className="card">
-        <h2>Steps</h2>
-        {(recipe.steps || []).map((step) => (
-          <div key={step.n} className="step-card">
-            <div className="row-gap" style={{ justifyContent: "space-between" }}>
-              <strong>Step {step.n}</strong>
-              <div className="row-gap">
-                {step.heat ? (
-                  <span className="chip chip-calibrated">Heat: {step.heat}</span>
-                ) : null}
-                {step.durationMin ? (
-                  <span className="chip chip-said">{step.durationMin} min</span>
-                ) : null}
+        <div className="row-gap" style={{ justifyContent: "space-between", marginBottom: "0.6rem" }}>
+          <h2 style={{ marginBottom: 0 }}>{isHi ? "बनाने की विधि" : "Steps"}</h2>
+        </div>
+        {(recipe.steps || []).map((step) => {
+          const stepText = isHi ? step.textHi || step.text : step.text;
+          return (
+            <div key={step.n} className="step-card">
+              <div className="row-gap" style={{ justifyContent: "space-between" }}>
+                <strong>{isHi ? `चरण ${step.n}` : `Step ${step.n}`}</strong>
+                <div className="row-gap">
+                  {step.heat ? (
+                    <span className="chip chip-calibrated">
+                      {isHi ? `आंच: ${step.heat}` : `Heat: ${step.heat}`}
+                    </span>
+                  ) : null}
+                  {step.durationMin ? (
+                    <span className="chip chip-said">
+                      {step.durationMin} {isHi ? "मिनट" : "min"}
+                    </span>
+                  ) : null}
+                </div>
               </div>
+
+              <p style={{ margin: "0.45rem 0" }}>{stepText}</p>
+
+              {step.originalQuote ? (
+                <div style={{ fontSize: "0.85rem", color: "#765847" }}>
+                  &ldquo;{step.originalQuote}&rdquo;
+                </div>
+              ) : null}
+
+              {(step.cues || []).length > 0 ? (
+                <div className="cue-list">
+                  {(step.cues || []).map((cue, idx) => (
+                    <CueChip key={idx} cue={cue} lang={lang} />
+                  ))}
+                </div>
+              ) : null}
+
+              {step.clip ? (
+                <div className="no-print" style={{ marginTop: "0.65rem" }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-small"
+                    onClick={() => handleHearDadi(step)}
+                  >
+                    {playingStep === step.n
+                      ? isHi ? "चल रहा है..." : "Playing..."
+                      : isHi ? "दादी की आवाज़ सुनें" : "Hear dadi"}
+                  </button>
+                </div>
+              ) : null}
             </div>
-
-            <p style={{ margin: "0.45rem 0" }}>{step.text}</p>
-
-            {step.originalQuote ? (
-              <div style={{ fontSize: "0.85rem", color: "#765847" }}>
-                &ldquo;{step.originalQuote}&rdquo;
-              </div>
-            ) : null}
-
-            {(step.cues || []).length > 0 ? (
-              <div className="cue-list">
-                {(step.cues || []).map((cue, idx) => (
-                  <CueChip key={idx} cue={cue} />
-                ))}
-              </div>
-            ) : null}
-
-            {step.clip ? (
-              <div style={{ marginTop: "0.65rem" }}>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-small"
-                  onClick={() => handleHearDadi(step)}
-                >
-                  {playingStep === step.n ? "Playing..." : "Hear dadi"}
-                </button>
-              </div>
-            ) : null}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

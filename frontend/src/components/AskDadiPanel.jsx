@@ -2,6 +2,25 @@ import { useState } from "react";
 import { resolvePhrase } from "../api";
 
 const UNITS = ["tbsp", "tsp", "g", "kg", "ml", "l", "cup", "pinch"];
+const CAL_STORAGE_KEY = "andaaz_dadi_calibration_v1";
+
+function loadSavedCalibrations() {
+  try {
+    return JSON.parse(localStorage.getItem(CAL_STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveCalibration(shortKey, value, unit) {
+  try {
+    const current = loadSavedCalibrations();
+    current[shortKey.toLowerCase()] = { value, unit };
+    localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function phraseShortName(phrase) {
   return (phrase || "this")
@@ -9,19 +28,13 @@ function phraseShortName(phrase) {
     .replace(/^(ek|a|one)\s+/i, "");
 }
 
-function AskDadiRow({ recipeId, phrase, onResolved }) {
+function AskDadiRow({ recipeId, phrase, savedMatch, onResolved }) {
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState("tbsp");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSave(e) {
-    e.preventDefault();
-    const num = parseFloat(value);
-    if (Number.isNaN(num) || num <= 0) {
-      setError("Enter a positive number.");
-      return;
-    }
+  async function submitValue(num, chosenUnit) {
     setSaving(true);
     setError("");
     try {
@@ -29,12 +42,14 @@ function AskDadiRow({ recipeId, phrase, onResolved }) {
         recipeId,
         phraseId: phrase.id,
         value: num,
-        unit,
+        unit: chosenUnit,
       });
+      const shortKey = phraseShortName(phrase.phrase);
+      saveCalibration(shortKey, num, chosenUnit);
       onResolved(updated, {
-        phrase: phraseShortName(phrase.phrase),
+        phrase: shortKey,
         value: num,
-        unit,
+        unit: chosenUnit,
       });
     } catch (err) {
       setError(err.message);
@@ -43,14 +58,36 @@ function AskDadiRow({ recipeId, phrase, onResolved }) {
     }
   }
 
+  async function handleSave(e) {
+    e.preventDefault();
+    const num = parseFloat(value);
+    if (Number.isNaN(num) || num <= 0) {
+      setError("Enter a positive number.");
+      return;
+    }
+    await submitValue(num, unit);
+  }
+
   return (
     <form className="ask-item" id={`ask-phrase-${phrase.id}`} onSubmit={handleSave}>
-      <div>
-        <strong>{phrase.question}</strong>
-        {phrase.phrase ? (
-          <div style={{ fontSize: "0.88rem", color: "#765847" }}>
-            Dadi said: &ldquo;{phrase.phrase}&rdquo;
-          </div>
+      <div className="row-gap" style={{ justifyContent: "space-between" }}>
+        <div>
+          <strong>{phrase.question}</strong>
+          {phrase.phrase ? (
+            <div style={{ fontSize: "0.88rem", color: "#765847" }}>
+              Dadi said: &ldquo;{phrase.phrase}&rdquo;
+            </div>
+          ) : null}
+        </div>
+        {savedMatch ? (
+          <button
+            type="button"
+            className="btn btn-outline btn-small"
+            disabled={saving}
+            onClick={() => submitValue(savedMatch.value, savedMatch.unit)}
+          >
+            Use saved ({savedMatch.value} {savedMatch.unit})
+          </button>
         ) : null}
       </div>
       <div className="ask-inputs">
@@ -102,6 +139,7 @@ export default function AskDadiPanel({
   const unresolved = (vaguePhrases || []).filter(
     (vp) => !vp.resolved && (!vp.kind || vp.kind === "quantity")
   );
+  const savedCalibrations = loadSavedCalibrations();
 
   function handlePhraseResolved(updatedRecipe, details) {
     const prevIngs = ingredients || [];
@@ -174,14 +212,18 @@ export default function AskDadiPanel({
           <p className="subtitle">
             Confirm dadi&rsquo;s &ldquo;thoda sa&rdquo; once and we&rsquo;ll calibrate the recipe.
           </p>
-          {unresolved.map((vp) => (
-            <AskDadiRow
-              key={vp.id}
-              recipeId={recipeId}
-              phrase={vp}
-              onResolved={handlePhraseResolved}
-            />
-          ))}
+          {unresolved.map((vp) => {
+            const key = phraseShortName(vp.phrase).toLowerCase();
+            return (
+              <AskDadiRow
+                key={vp.id}
+                recipeId={recipeId}
+                phrase={vp}
+                savedMatch={savedCalibrations[key] || null}
+                onResolved={handlePhraseResolved}
+              />
+            );
+          })}
         </>
       )}
     </div>

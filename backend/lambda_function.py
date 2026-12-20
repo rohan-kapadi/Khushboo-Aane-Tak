@@ -45,7 +45,7 @@ Schema:
 - "ingredients": list of objects:
   { "id": "ing1", "name": string, "category": "spice|salt|fat|sweetener|liquid|grain|produce|other", "said": string, "quantity": {"value": number, "unit": string} | null, "phraseId": string | null }
 - "steps": list of objects:
-  { "n": number, "text": string, "originalQuote": string, "durationMin": number | null, "heat": "low|medium|high" | null, "cues": [{"type": "look|smell|sound|touch", "text": string}] }
+  { "n": number, "text": string (clear English), "textHi": string (clear Hindi in Devanagari), "originalQuote": string, "durationMin": number | null, "heat": "low|medium|high" | null, "cues": [{"type": "look|smell|sound|touch", "text": string (English), "textHi": string (Hindi Devanagari)}] }
 - "vaguePhrases": list of objects:
   { "id": "vp1", "phrase": string, "kind": "quantity|time|heat|texture", "ingredientId": string | null, "question": string }
 
@@ -707,8 +707,9 @@ def _normalize_and_enrich_recipe(
             if c_type not in ("look", "smell", "sound", "touch"):
                 c_type = "look"
             c_text = str(cue.get("text") or "").strip()
+            c_text_hi = str(cue.get("textHi") or "").strip() or c_text
             if c_text:
-                cues.append({"type": c_type, "text": c_text})
+                cues.append({"type": c_type, "text": c_text, "textHi": c_text_hi})
 
         dur = st.get("durationMin")
         duration_min = Decimal(str(dur)) if isinstance(dur, (int, float)) else None
@@ -720,6 +721,7 @@ def _normalize_and_enrich_recipe(
             {
                 "n": int(st.get("n") or idx),
                 "text": str(st.get("text") or "").strip(),
+                "textHi": str(st.get("textHi") or "").strip() or str(st.get("text") or "").strip(),
                 "originalQuote": original_quote,
                 "clip": _align_clip(original_quote, words),
                 "durationMin": duration_min,
@@ -820,6 +822,64 @@ def _calibration_key(phrase: str) -> str:
     return norm or "custom"
 
 
+def _apply_calibration_to_steps(
+    steps: list[dict],
+    phrase_raw: str,
+    ing_names: list[str],
+    value_str: str,
+    unit: str,
+) -> list[dict]:
+    """Replace calibrated vague phrases in step text and textHi with exact quantities."""
+    replacement = f"{value_str} {unit}".strip()
+    phrase_clean = (phrase_raw or "").strip()
+    # Split e.g. "थोड़ा सा घी" -> quantifier part if needed
+    eng_vague_prefixes = (
+        r"(?:a\s+little(?:\s+bit\s+of)?|a\s+dash\s+of|a\s+pinch\s+of|"
+        r"a\s+handful\s+of|a\s+katori\s+of|one\s+katori\s+of|some)"
+    )
+
+    for step in steps:
+        for field in ("text", "textHi"):
+            txt = step.get(field)
+            if not txt or not isinstance(txt, str):
+                continue
+
+            updated = txt
+            if phrase_clean:
+                # If phrase_clean ends with one of the ingredient names (e.g. "थोड़ा सा घी"), keep the ingredient name
+                rep_text = replacement
+                for name in ing_names:
+                    n_clean = (name or "").strip()
+                    if n_clean and phrase_clean.lower().endswith(n_clean.lower()) and phrase_clean.lower() != n_clean.lower():
+                        rep_text = f"{replacement} {n_clean}"
+                        break
+                updated = re.sub(
+                    re.escape(phrase_clean),
+                    lambda _m: rep_text,
+                    updated,
+                    flags=re.IGNORECASE,
+                )
+
+            # Also replace English vague quantifier right before an ingredient name
+            for name in ing_names:
+                n_clean = (name or "").strip()
+                if not n_clean:
+                    continue
+                # Extract core word (e.g., "Red winter carrots (grated)" -> "carrots")
+                core = re.sub(r"\([^)]*\)", "", n_clean).strip()
+                if core:
+                    pattern = rf"\b{eng_vague_prefixes}\s+(?={re.escape(core)})"
+                    updated = re.sub(
+                        pattern,
+                        f"{replacement} ",
+                        updated,
+                        flags=re.IGNORECASE,
+                    )
+
+            step[field] = updated
+    return steps
+
+
 def handle_resolve(event: dict) -> dict:
     """POST /resolve: calibrate a vague phrase and update matching ingredients."""
     try:
@@ -845,6 +905,7 @@ def handle_resolve(event: dict) -> dict:
 
         vague_phrases = item.get("vaguePhrases") or []
         ingredients = item.get("ingredients") or []
+        steps = item.get("steps") or []
         calibration = item.get("calibration") or {}
 
         target_phrase_norm = None
@@ -866,6 +927,7 @@ def handle_resolve(event: dict) -> dict:
                 if vp.get("id"):
                     matching_phrase_ids.add(vp["id"])
 
+        matched_ing_names = []
         for ing in ingredients:
             ing_phrase_id = ing.get("phraseId")
             ing_said_norm = _normalize_phrase(ing.get("said") or "")
@@ -878,21 +940,34 @@ def handle_resolve(event: dict) -> dict:
                     "basis": "calibrated",
                     "confidence": confidence,
                 }
+                if ing.get("name"):
+                    matched_ing_names.append(ing["name"])
+
+        val_display = str(int(value_dec)) if value_dec % 1 == 0 else str(value_dec)
+        steps = _apply_calibration_to_steps(
+            steps,
+            target_phrase_raw,
+            matched_ing_names,
+            val_display,
+            unit,
+        )
 
         cal_key = _calibration_key(target_phrase_raw)
         calibration[cal_key] = {"value": value_dec, "unit": unit}
 
         table.update_item(
             Key={"recipeId": recipe_id},
-            UpdateExpression="SET ingredients = :ing, vaguePhrases = :vp, calibration = :cal",
+            UpdateExpression="SET ingredients = :ing, steps = :st, vaguePhrases = :vp, calibration = :cal",
             ExpressionAttributeValues={
                 ":ing": ingredients,
+                ":st": steps,
                 ":vp": vague_phrases,
                 ":cal": calibration,
             },
         )
 
         item["ingredients"] = ingredients
+        item["steps"] = steps
         item["vaguePhrases"] = vague_phrases
         item["calibration"] = calibration
         return json_response(200, item)

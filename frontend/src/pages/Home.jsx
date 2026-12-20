@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { requestUploadUrl, startProcess, uploadAudioToS3 } from "../api";
+import {
+  loadSavedRecipes,
+  removeSavedRecipe,
+  saveRecipeEntry,
+} from "../savedRecipes";
 
 const MAX_RECORD_SEC = 300;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -11,11 +16,14 @@ function formatTime(sec) {
   return `${m}:${s}`;
 }
 
-export default function Home() {
+export default function Home({ lang = "en" }) {
   const navigate = useNavigate();
+  const isHi = lang === "hi";
   const [title, setTitle] = useState("");
   const [dadiName, setDadiName] = useState("");
   const [language, setLanguage] = useState("hi-IN");
+  const [savedRecipes, setSavedRecipes] = useState(() => loadSavedRecipes());
+  const [lookupId, setLookupId] = useState("");
 
   const [audioBlob, setAudioBlob] = useState(null);
   const [contentType, setContentType] = useState("audio/webm");
@@ -112,6 +120,11 @@ export default function Home() {
         title: title.trim() || undefined,
         dadiName: dadiName.trim() || undefined,
       });
+      saveRecipeEntry({
+        recipeId,
+        title: title.trim() || "Dadi's Recipe",
+        dadiName: dadiName.trim() || "Dadi",
+      });
       await uploadAudioToS3(uploadUrl, audioBlob, contentType);
       await startProcess(recipeId);
       navigate(`/p/${recipeId}`);
@@ -124,20 +137,26 @@ export default function Home() {
   return (
     <div>
       <div className="card">
-        <h1>Save dadi&rsquo;s recipe, honestly.</h1>
+        <h1>
+          {isHi
+            ? "दादी की रेसिपी सहेजें, ईमानदारी से।"
+            : <>Save dadi&rsquo;s recipe, honestly.</>}
+        </h1>
         <p className="subtitle">
-          Record her cooking commentary. We keep every cue and mark every &ldquo;thoda sa&rdquo; instead of guessing numbers.
+          {isHi
+            ? "दादी की खाना बनाने की आवाज़ रिकॉर्ड करें। हम हर संकेत रखते हैं और बिना अनुमान लगाए हर 'थोड़ा सा' अलग दिखाते हैं।"
+            : <>Record her cooking commentary. We keep every cue and mark every &ldquo;thoda sa&rdquo; instead of guessing numbers.</>}
         </p>
 
         <Link to="/r/sample-halwa" className="btn btn-secondary" style={{ width: "100%" }}>
-          Try the sample recipe
+          {isHi ? "सैंपल रेसिपी देखें" : "Try the sample recipe"}
         </Link>
       </div>
 
       {error ? <div className="error-box">{error}</div> : null}
 
       <form className="card" onSubmit={handleSubmit}>
-        <h2>Record or upload audio</h2>
+        <h2>{isHi ? "ऑडियो रिकॉर्ड या अपलोड करें" : "Record or upload audio"}</h2>
 
         <div className="row-gap" style={{ marginBottom: "0.75rem" }}>
           {!recording ? (
@@ -147,7 +166,7 @@ export default function Home() {
               onClick={startRecording}
               disabled={submitting}
             >
-              Record dadi
+              {isHi ? "दादी की आवाज़ रिकॉर्ड करें" : "Record dadi"}
             </button>
           ) : (
             <button
@@ -156,7 +175,9 @@ export default function Home() {
               style={{ width: "auto" }}
               onClick={stopRecording}
             >
-              Stop recording ({formatTime(elapsedSec)} / 05:00)
+              {isHi
+                ? `रिकॉर्डिंग रोकें (${formatTime(elapsedSec)} / 05:00)`
+                : `Stop recording (${formatTime(elapsedSec)} / 05:00)`}
             </button>
           )}
           {audioLabel && !recording ? (
@@ -166,7 +187,11 @@ export default function Home() {
           ) : null}
         </div>
 
-        <label htmlFor="audio-file">Or upload an audio file (max 5 min / 10 MB)</label>
+        <label htmlFor="audio-file">
+          {isHi
+            ? "या ऑडियो फ़ाइल अपलोड करें (अधिकतम 5 मिनट / 10 MB)"
+            : "Or upload an audio file (max 5 min / 10 MB)"}
+        </label>
         <input
           id="audio-file"
           type="file"
@@ -175,27 +200,31 @@ export default function Home() {
           disabled={recording || submitting}
         />
 
-        <label htmlFor="recipe-title">Recipe name (optional)</label>
+        <label htmlFor="recipe-title">
+          {isHi ? "रेसिपी का नाम (वैकल्पिक)" : "Recipe name (optional)"}
+        </label>
         <input
           id="recipe-title"
           type="text"
-          placeholder="e.g. Gajar Ka Halwa"
+          placeholder={isHi ? "जैसे: गाजर का हलवा" : "e.g. Gajar Ka Halwa"}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           disabled={submitting}
         />
 
-        <label htmlFor="dadi-name">Dadi&rsquo;s name (optional)</label>
+        <label htmlFor="dadi-name">
+          {isHi ? "दादी / नानी का नाम (वैकल्पिक)" : "Dadi’s name (optional)"}
+        </label>
         <input
           id="dadi-name"
           type="text"
-          placeholder="e.g. Dadi / Nani"
+          placeholder={isHi ? "जैसे: दादी / नानी" : "e.g. Dadi / Nani"}
           value={dadiName}
           onChange={(e) => setDadiName(e.target.value)}
           disabled={submitting}
         />
 
-        <label htmlFor="language">Language</label>
+        <label htmlFor="language">{isHi ? "भाषा" : "Language"}</label>
         <select
           id="language"
           value={language}
@@ -212,10 +241,79 @@ export default function Home() {
             className="btn btn-primary"
             disabled={!audioBlob || recording || submitting}
           >
-            {submitting ? "Uploading..." : "Turn into recipe"}
+            {submitting
+              ? isHi ? "अपलोड हो रहा है..." : "Uploading..."
+              : isHi ? "रेसिपी बनाएं" : "Turn into recipe"}
           </button>
         </div>
       </form>
+
+      <div className="card">
+        <h2>{isHi ? "आपकी सहेजी गई रेसिपी" : "Your Saved Recipes"}</h2>
+
+        {savedRecipes.length === 0 ? (
+          <p className="subtitle">
+            {isHi
+              ? "इस ब्राउज़र में अभी कोई रिकॉर्डिंग सहेजी नहीं गई है। ऊपर नई रिकॉर्डिंग बनाएं या नीचे रेसिपी ID से खोलें।"
+              : "No saved recipes in this browser yet. Record one above, or open an existing recipe by ID below."}
+          </p>
+        ) : (
+          savedRecipes.map((rec) => (
+            <div key={rec.recipeId} className="ingredient-item">
+              <div>
+                <Link
+                  to={`/r/${rec.recipeId}`}
+                  style={{
+                    color: "#C4501B",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  {rec.title}
+                </Link>
+                <div style={{ fontSize: "0.84rem", color: "#765847" }}>
+                  {rec.dadiName || "Dadi"} · {rec.recipeId}
+                </div>
+              </div>
+              <div className="row-gap">
+                <Link to={`/r/${rec.recipeId}`} className="btn btn-outline btn-small">
+                  {isHi ? "खोलें" : "Open"}
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-small"
+                  aria-label={`Remove ${rec.title}`}
+                  onClick={() => setSavedRecipes(removeSavedRecipe(rec.recipeId))}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+
+        <form
+          className="row-gap"
+          style={{ marginTop: "0.9rem" }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const clean = lookupId.trim();
+            if (clean) navigate(`/r/${encodeURIComponent(clean)}`);
+          }}
+        >
+          <input
+            type="text"
+            placeholder={isHi ? "पुरानी रेसिपी ID खोलें (जैसे r_5416ea2b)" : "Open existing recipe ID (e.g. r_5416ea2b)"}
+            value={lookupId}
+            onChange={(e) => setLookupId(e.target.value)}
+            style={{ flex: 1 }}
+            aria-label="Open existing recipe by ID"
+          />
+          <button type="submit" className="btn btn-outline btn-small">
+            {isHi ? "खोलें" : "Open ID"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
